@@ -54,21 +54,24 @@ export default function RegisterScreen({ onRegisterSuccess, onNavigateToLogin })
     }
 
     if (securityPin.length !== 4 || !/^\d{4}$/.test(securityPin)) {
-      Alert.alert('PIN inválido', 'Tu PIN debe ser exactamente de 4 números (ej. 4821).');
+      Alert.alert('PIN inválido', 'Tu PIN debe ser exactamente de 4 números.');
       return;
     }
 
     if (securityPin === '9999') {
       Alert.alert(
-        'PIN reservado',
-        'El código 9999 está reservado para emergencias silenciosas. Elige otros 4 dígitos.'
+        'PIN no disponible',
+        'Elige una combinación diferente de 4 dígitos para tu PIN personal.'
       );
       return;
     }
 
+    // Guarda el PIN en memoria global para validarlo en la pantalla de alerta
+    global.userSecurityPin = securityPin.trim();
+
     Alert.alert(
       '¡Cuenta creada!',
-      `Tu perfil y tu PIN de cancelación (${securityPin}) quedaron listos. Ahora inicia sesión.`,
+      'Tu perfil y tu PIN de seguridad quedaron registrados. Ahora inicia sesión.',
       [
         {
           text: 'Iniciar sesión',
@@ -77,7 +80,7 @@ export default function RegisterScreen({ onRegisterSuccess, onNavigateToLogin })
               onRegisterSuccess({
                 name: name.trim(),
                 email: email.trim().toLowerCase(),
-                pin: securityPin,
+                pin: securityPin.trim(),
               });
             }
           },
@@ -237,7 +240,7 @@ export default function RegisterScreen({ onRegisterSuccess, onNavigateToLogin })
 
             {/* PIN de Cancelación */}
             <View style={styles.pinHeaderRow}>
-              <Text style={styles.label}>PIN de cancelación de alerta (4 dígitos)</Text>
+              <Text style={styles.label}>PIN de seguridad (4 dígitos)</Text>
               <View style={styles.pinBadge}>
                 <Text style={styles.pinBadgeText}>Requerido SOS</Text>
               </View>
@@ -246,16 +249,17 @@ export default function RegisterScreen({ onRegisterSuccess, onNavigateToLogin })
               <Ionicons name="keypad" size={19} color="#0D7A68" style={styles.icon} />
               <TextInput
                 style={[styles.input, styles.pinInputText]}
-                placeholder="Ej. 2580"
+                placeholder="••••"
                 placeholderTextColor="#94A3B8"
                 keyboardType="number-pad"
                 maxLength={4}
+                secureTextEntry={true}
                 value={securityPin}
                 onChangeText={(txt) => setSecurityPin(txt.replace(/[^0-9]/g, ''))}
               />
             </View>
             <Text style={styles.pinHint}>
-              Este código te será solicitado para detener una alerta de emergencia activa.
+              Este código te será solicitado para detener una alerta activa.
             </Text>
 
             {/* Botón Crear Cuenta */}
@@ -374,7 +378,7 @@ const styles = StyleSheet.create({
   pinInputWrapper: { borderColor: '#0D7A68', backgroundColor: '#F0FDF9', marginBottom: 6 },
   icon: { marginRight: 10 },
   input: { flex: 1, fontSize: 14, fontWeight: '600', color: '#0F172A' },
-  pinInputText: { letterSpacing: 6, fontSize: 16, fontWeight: '800', color: '#0D7A68' },
+  pinInputText: { letterSpacing: 6, fontSize: 18, fontWeight: '800', color: '#0D7A68' },
   pinHint: { fontSize: 11, color: '#64748B', marginBottom: 16, marginLeft: 2 },
   primaryBtn: {
     flexDirection: 'row',
